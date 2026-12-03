@@ -12,27 +12,43 @@ describe('buildInstallScript', () => {
     configLino: 'vk\n  token "abc"\n',
   };
 
-  it('emits a docker isolation invocation', () => {
-    const script = buildInstallScript({ ...baseOptions, isolation: 'docker' });
+  it('emits a detached docker launch using the documented start options', () => {
+    const script = buildInstallScript({
+      ...baseOptions,
+      isolation: 'docker',
+      session: 'remote-bot',
+      nodeVersion: '22',
+    });
     assert.match(script, /^#!\/usr\/bin\/env bash/);
     assert.match(script, /set -euo pipefail/);
-    assert.match(script, /\$ --isolated docker --name .+ --image node:20 --/);
-    assert.match(script, /node src\/bot\/runner\.js/);
+    assert.match(
+      script,
+      /^\$ --isolated docker --session 'remote-bot' --image node:22 --detached -- node src\/bot\/runner\.js$/m
+    );
   });
 
-  it('emits a screen isolation invocation', () => {
+  it('emits a detached screen launch using the documented start options', () => {
     const script = buildInstallScript({ ...baseOptions, isolation: 'screen' });
-    assert.match(script, /\$ --isolated screen --name .+ --/);
+    assert.match(
+      script,
+      /^\$ --isolated screen --session 'vk-bot-desktop' --detached -- node src\/bot\/runner\.js$/m
+    );
   });
 
   it('stops any prior session before starting a new one', () => {
-    const script = buildInstallScript({ ...baseOptions, isolation: 'screen' });
-    assert.match(script, /\$ --stop /);
+    const script = buildInstallScript({
+      ...baseOptions,
+      session: 'remote-bot',
+    });
+    assert.match(
+      script,
+      /^\$ --stop 'remote-bot' >\/dev\/null 2>&1 \|\| true\n\n[\s\S]*^\$ --isolated screen --session 'remote-bot' /m
+    );
   });
 
   it('uses screen isolation by default', () => {
     const script = buildInstallScript({ ...baseOptions });
-    assert.match(script, /\$ --isolated screen --name /);
+    assert.match(script, /^\$ --isolated screen --session /m);
   });
 
   it('throws when the bundle archive is missing', () => {
