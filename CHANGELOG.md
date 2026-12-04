@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.3
+
+### Patch Changes
+
+- 0d5568f: Fix isolated bot launches by passing the supported `--session` option to `start-command` and running the bot in a detached Screen or Docker session.
+
 ## 0.12.2
 
 ### Patch Changes
