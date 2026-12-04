@@ -23,41 +23,46 @@ describe('buildStatusCommand', () => {
 });
 
 describe('buildStartCommand', () => {
-  it('defaults to screen isolation with the session name', () => {
+  it('uses the documented start options for a detached screen session', () => {
     const cmd = buildStartCommand();
     assert.deepEqual(cmd, [
       '$',
       '--isolated',
       'screen',
-      '--name',
+      '--session',
       SESSION_NAME,
+      '--detached',
       '--',
       'node',
       'src/bot/runner.js',
     ]);
   });
 
-  it('builds a docker invocation with image and session name', () => {
-    const cmd = buildStartCommand({ isolation: 'docker', session: 'abc' });
+  it('uses the documented start options for a detached docker session', () => {
+    const cmd = buildStartCommand({
+      isolation: 'docker',
+      session: 'abc',
+      image: 'node:22',
+    });
     assert.deepEqual(cmd, [
       '$',
       '--isolated',
       'docker',
-      '--name',
+      '--session',
       'abc',
       '--image',
-      'node:20',
+      'node:22',
+      '--detached',
       '--',
       'node',
       'src/bot/runner.js',
     ]);
   });
 
-  it('passes through a custom command', () => {
-    const cmd = buildStartCommand({
-      command: ['bun', 'run', 'src/bot/runner.js'],
-    });
-    assert.deepEqual(cmd.slice(-3), ['bun', 'run', 'src/bot/runner.js']);
+  it('keeps command-specific options after the wrapper separator', () => {
+    const command = ['node', 'runner.js', '--name', 'worker'];
+    const cmd = buildStartCommand({ command });
+    assert.deepEqual(cmd.slice(cmd.indexOf('--') + 1), command);
   });
 });
 
@@ -111,7 +116,7 @@ describe('startBot/stopBot', () => {
       '$',
       '--isolated',
       'screen',
-      '--name',
+      '--session',
       's1',
     ]);
   });

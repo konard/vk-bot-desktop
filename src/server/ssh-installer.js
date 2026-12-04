@@ -10,8 +10,8 @@
  *
  * Both isolation modes use `link-foundation/start`'s `$` wrapper:
  *
- *   $ --isolated docker --image node:lts -- node ./run.mjs
- *   $ --isolated screen -- node ./run.mjs
+ *   $ --isolated docker --session <session> --image node:20 --detached -- node src/bot/runner.js
+ *   $ --isolated screen --session <session> --detached -- node src/bot/runner.js
  *
  * The wrapper takes care of capturing logs, retrying, and
  * (in docker mode) creating the container. We only need to install Node.js,
@@ -91,7 +91,7 @@ export function buildInstallScript({
       `  exit 1`,
       `fi`,
       ``,
-      `$ --isolated docker --name ${sessionName} --image node:${nodeVersion} -- node src/bot/runner.js`
+      `$ --isolated docker --session ${sessionName} --image node:${nodeVersion} --detached -- node src/bot/runner.js`
     );
   } else {
     lines.push(
@@ -100,7 +100,7 @@ export function buildInstallScript({
       `  exit 1`,
       `fi`,
       ``,
-      `$ --isolated screen --name ${sessionName} -- node src/bot/runner.js`
+      `$ --isolated screen --session ${sessionName} --detached -- node src/bot/runner.js`
     );
   }
 

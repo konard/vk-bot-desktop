@@ -4,7 +4,8 @@
  * Both halves use `link-foundation/start`'s `$` command:
  *
  *   $ --status <session>
- *   $ --isolated screen --name <session> -- node src/bot/runner.js
+ *   $ --isolated screen --session <session> --detached -- node src/bot/runner.js
+ *   $ --isolated docker --session <session> --image node:20 --detached -- node src/bot/runner.js
  *   $ --stop <session>
  *
  * Default isolation is `screen` (lightweight) on both sides. The Electron
@@ -31,15 +32,25 @@ export function buildStartCommand({
       '$',
       '--isolated',
       'docker',
-      '--name',
+      '--session',
       session,
       '--image',
       image,
+      '--detached',
       '--',
       ...command,
     ];
   }
-  return ['$', '--isolated', 'screen', '--name', session, '--', ...command];
+  return [
+    '$',
+    '--isolated',
+    'screen',
+    '--session',
+    session,
+    '--detached',
+    '--',
+    ...command,
+  ];
 }
 
 export function buildStopCommand(session = DEFAULT_SESSION) {
